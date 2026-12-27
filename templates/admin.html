@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الإدارة - Chat Nizar</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    h1 { margin: 0; color: #f59e0b; font-size: 22px; }
+    a.btn { text-decoration: none; background: #334155; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    h2 { margin: 0 0 12px; font-size: 17px; color: #38bdf8; }
+    label { display: block; margin: 10px 0 4px; font-size: 13px; color: #cbd5e1; }
+    input, select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; }
+    button { margin-top: 12px; padding: 9px 14px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-weight: bold; cursor: pointer; }
+    button.danger { background: #dc2626; margin-top: 0; padding: 6px 10px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #334155; text-align: right; }
+    .flash { padding: 10px; border-radius: 8px; margin-bottom: 14px; background: #14532d; color: #bbf7d0; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>لوحة تحكم نزار — Chat Nizar</h1>
+    <div>
+      <a class="btn" href="{{ url_for('chat') }}">العودة للدردشة</a>
+      <a class="btn" href="{{ url_for('logout') }}">خروج</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="grid">
+    <div class="card">
+      <h2>إنشاء غرفة جديدة</h2>
+      <form method="POST">
+        <input type="hidden" name="action" value="create_room">
+        <label>اسم الغرفة</label>
+        <input type="text" name="room_name" required>
+        <label>الوصف</label>
+        <input type="text" name="room_desc">
+        <label>الدولة</label>
+        <select name="room_country">
+          {% for code, info in countries.items() %}
+            <option value="{{ code }}">{{ info.flag }} {{ info.name }}</option>
+          {% endfor %}
+        </select>
+        <label>مالك الغرفة (اختياري)</label>
+        <select name="room_owner_id">
+          <option value="">بدون مالك محدد</option>
+          {% for u in users %}
+            <option value="{{ u.id }}">{{ u.username }} ({{ u.role }})</option>
+          {% endfor %}
+        </select>
+        <button type="submit">إنشاء الغرفة</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>الغرف الحالية</h2>
+      <table>
+        <thead><tr><th>الغرفة</th><th>المالك</th><th>إجراء</th></tr></thead>
+        <tbody>
+          {% for r in rooms %}
+            <tr>
+              <td>{{ countries.get(r.country_code, {}).get('flag', '🌐') }} {{ r.name }}</td>
+              <td>{{ r.owner.username if r.owner else '—' }}</td>
+              <td>
+                <form method="POST" style="display:inline;">
+                  <input type="hidden" name="action" value="delete_room">
+                  <input type="hidden" name="room_id" value="{{ r.id }}">
+                  <button type="submit" class="danger">حذف</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>إدارة الأعضاء والرتب</h2>
+    <table>
+      <thead><tr><th>المستخدم</th><th>الدولة</th><th>الرتبة الحالية</th><th>تغيير الرتبة</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ countries.get(u.country_code, {}).get('flag', '🌐') }}</td>
+            <td>{{ u.role }}</td>
+            <td>
+              {% if u.username != 'nizar' %}
+                <form method="POST" style="display:flex; gap:6px; align-items:center;">
+                  <input type="hidden" name="action" value="change_role">
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <select name="new_role" style="width:auto;">
+                    <option value="user" {% if u.role == 'user' %}selected{% endif %}>user</option>
+                    <option value="room_owner" {% if u.role == 'room_owner' %}selected{% endif %}>room_owner</option>
+                    <option value="super_admin" {% if u.role == 'super_admin' %}selected{% endif %}>super_admin</option>
+                  </select>
+                  <button type="submit" style="margin-top:0;">حفظ</button>
+                </form>
+              {% else %}
+                المالك الرئيسي
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
