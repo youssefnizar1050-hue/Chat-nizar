@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - Chat Nizar</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { width: 100%; max-width: 400px; background: #1e293b; border-radius: 14px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+    h1 { margin: 0 0 8px; font-size: 24px; text-align: center; color: #38bdf8; }
+    p.sub { margin: 0 0 20px; text-align: center; color: #94a3b8; font-size: 14px; }
+    label { display: block; margin: 10px 0 6px; font-size: 14px; color: #cbd5e1; }
+    input, select { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; }
+    .btns { display: flex; gap: 10px; margin-top: 18px; }
+    button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .login-btn { background: #0284c7; color: #fff; }
+    .reg-btn { background: #16a34a; color: #fff; }
+    .msg { padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; background: #7f1d1d; color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Chat Nizar</h1>
+    <p class="sub">منصة الدردشة الدولية — اختر دولتك وادخل</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <label>اسم المستخدم</label>
+      <input type="text" name="username" required placeholder="مثال: nizar">
+
+      <label>كلمة المرور</label>
+      <input type="password" name="password" required placeholder="••••••••">
+
+      <label>الدولة</label>
+      <select name="country">
+        {% for code, info in countries.items() %}
+          <option value="{{ code }}">{{ info.flag }} {{ info.name }}</option>
+        {% endfor %}
+      </select>
+
+      <div class="btns">
+        <button type="submit" name="action" value="login" class="login-btn">دخول</button>
+        <button type="submit" name="action" value="register" class="reg-btn">حساب جديد</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
